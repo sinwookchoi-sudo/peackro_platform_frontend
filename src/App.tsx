@@ -6,10 +6,13 @@ import { CustomerTable } from './components/CustomerTable';
 import { DealPanel } from './components/DealPanel';
 import { AddLeadModal } from './components/AddLeadModal';
 import { Toast } from './components/Toast';
+import { FollowUpView } from './components/FollowUpView';
+import { needsFollowUp } from './lib/deals';
 import { useDeals } from './lib/useDeals';
 
-export type View = 'pipeline' | 'customers';
-const viewFromHash = (): View => (location.hash === '#customers' ? 'customers' : 'pipeline');
+export type View = 'pipeline' | 'customers' | 'followup';
+const viewFromHash = (): View =>
+  location.hash === '#customers' ? 'customers' : location.hash === '#followup' ? 'followup' : 'pipeline';
 
 export default function App() {
   const [view, setView] = useState<View>(viewFromHash);
@@ -24,7 +27,8 @@ export default function App() {
     timer.current = window.setTimeout(() => setToastMsg(null), 4000);
   }, []);
 
-  const { deals, canUndo, move, addNote, remove, add, undo } = useDeals(toast);
+  const { deals, canUndo, move, addNote, remove, add, markContacted, undo } = useDeals(toast);
+  const followUps = deals.filter(needsFollowUp);
   const openDeal = deals.find((d) => d.id === openId);
 
   const handleUndo = () => {
@@ -50,17 +54,15 @@ export default function App() {
 
   return (
     <>
-      <Header view={view} canUndo={canUndo} onUndo={handleUndo} onAdd={() => setAdding(true)} />
+      <Header view={view} followUpCount={followUps.length} canUndo={canUndo} onUndo={handleUndo} onAdd={() => setAdding(true)} />
       <section className="band" style={{ paddingTop: 8 }}>
         <p className="sample">샘플 데이터입니다. 실제 고객이 아닌 가상의 회사로 채워 두었고, 변경 내용은 이 브라우저에만 저장됩니다.</p>
         <Kpis deals={deals} />
       </section>
       <main>
-        {view === 'pipeline' ? (
-          <PipelineBoard deals={deals} onOpen={setOpenId} onMove={move} />
-        ) : (
-          <CustomerTable deals={deals} onOpen={setOpenId} />
-        )}
+        {view === 'pipeline' && <PipelineBoard deals={deals} onOpen={setOpenId} onMove={move} />}
+        {view === 'customers' && <CustomerTable deals={deals} onOpen={setOpenId} />}
+        {view === 'followup' && <FollowUpView deals={followUps} onOpen={setOpenId} onContacted={markContacted} />}
       </main>
 
       {openDeal && (

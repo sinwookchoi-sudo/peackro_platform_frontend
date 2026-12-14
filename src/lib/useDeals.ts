@@ -87,6 +87,16 @@ export function useDeals(onToast: (msg: string) => void) {
     [commit, onToast],
   );
 
+  const markContacted = useCallback(
+    (id: string) => {
+      const d = dealsRef.current.find((x) => x.id === id);
+      if (!d) return;
+      commit(`${d.co} 재연락`, update(id, (x) => ({ ...x, last: 0, log: [...x.log, { d: dayStr(0), t: '재연락 완료' }] })));
+      onToast(`${d.co} 재연락 완료로 기록했습니다`);
+    },
+    [commit, onToast],
+  );
+
   const undo = useCallback(() => {
     const h = historyRef.current;
     const last = h[h.length - 1];
@@ -95,5 +105,5 @@ export function useDeals(onToast: (msg: string) => void) {
     setHistory(h.slice(0, -1));
   }, []);
 
-  return { deals, canUndo: history.length > 0, move, addNote, remove, add, undo };
+  return { deals, canUndo: history.length > 0, move, addNote, remove, add, markContacted, undo };
 }

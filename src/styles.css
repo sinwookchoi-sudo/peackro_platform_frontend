@@ -120,3 +120,19 @@ td.r,th.r{text-align:right}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:20;font-weight:600;display:flex;gap:14px;align-items:center}
 .toast button{background:none;border:0;color:var(--red);font-weight:700;min-height:32px}
 @media(max-width:520px){.modal form{grid-template-columns:minmax(0,1fr)}}
+
+/* Follow-up view */
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font:700 12px "Archivo",sans-serif}
+.fu-list{display:grid;gap:12px}
+.fu{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:20px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:18px 20px;background:var(--card)}
+.fu-days strong{display:block;font:800 48px/1 "Archivo",sans-serif;font-stretch:112%;color:var(--red)}
+.fu-days span{font-size:13px;color:var(--sub)}
+.fu-msg{margin:0 0 6px;font-weight:700;color:var(--red)}
+.fu h2{margin:0;font:800 24px/1.15 "Archivo",Pretendard,sans-serif;font-stretch:112%}
+.fu-who{margin:2px 0 8px;color:var(--sub);font-size:15px}
+.fu-meta{margin:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--sub)}
+.fu-meta .num{color:var(--ink);font-weight:600}
+.fu-act{display:flex;flex-direction:column;gap:8px}
+.fu-empty{padding:60px 20px;text-align:center;border:1px dashed var(--line);border-radius:12px;display:grid;gap:4px;color:var(--sub)}
+.fu-empty b{color:var(--ink);font-size:18px}
+@media(max-width:700px){.fu{grid-template-columns:minmax(0,1fr)}.fu-days{display:flex;align-items:baseline;gap:6px}.fu-days strong{font-size:36px}.fu-act{flex-direction:row}}

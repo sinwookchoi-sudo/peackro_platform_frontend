@@ -76,6 +76,9 @@ export function won(v: number): string {
 
 export const healthClass = (h: number) => (h >= 70 ? '' : h >= 45 ? 'mid' : 'low');
 export const isOpen = (d: Deal) => d.st < WON_STAGE;
+/** 재연락 안내 기준: 진행 중이면서 15일 이상 무연락 */
+export const FOLLOW_UP_DAYS = 15;
+export const needsFollowUp = (d: Deal) => d.st < WON_STAGE && d.last >= FOLLOW_UP_DAYS;
 export const isRisky = (d: Deal) => isOpen(d) && (d.last >= 14 || d.hp < 45);
 
 export function signals(d: Deal): [SignalTone, string][] {
