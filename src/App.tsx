@@ -7,17 +7,19 @@ import { DealPanel } from './components/DealPanel';
 import { AddLeadModal } from './components/AddLeadModal';
 import { Toast } from './components/Toast';
 import { FollowUpView } from './components/FollowUpView';
+import { RecommendView } from './components/RecommendView';
 import { needsFollowUp } from './lib/deals';
+import type { LeadRec } from './lib/dart';
 import { useDeals } from './lib/useDeals';
 
-export type View = 'pipeline' | 'customers' | 'followup';
-const viewFromHash = (): View =>
-  location.hash === '#customers' ? 'customers' : location.hash === '#followup' ? 'followup' : 'pipeline';
+export type View = 'pipeline' | 'customers' | 'followup' | 'recommend';
+const VIEWS: View[] = ['pipeline', 'customers', 'followup', 'recommend'];
+const viewFromHash = (): View => VIEWS.find((v) => location.hash === '#' + v) ?? 'pipeline';
 
 export default function App() {
   const [view, setView] = useState<View>(viewFromHash);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<false | { initial?: Partial<Record<'co' | 'ct' | 'ti' | 'ind', string>> }>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timer = useRef<number>();
 
@@ -54,7 +56,7 @@ export default function App() {
 
   return (
     <>
-      <Header view={view} followUpCount={followUps.length} canUndo={canUndo} onUndo={handleUndo} onAdd={() => setAdding(true)} />
+      <Header view={view} followUpCount={followUps.length} canUndo={canUndo} onUndo={handleUndo} onAdd={() => setAdding({})} />
       <section className="band" style={{ paddingTop: 8 }}>
         <p className="sample">샘플 데이터입니다. 실제 고객이 아닌 가상의 회사로 채워 두었고, 변경 내용은 이 브라우저에만 저장됩니다.</p>
         <Kpis deals={deals} />
@@ -63,6 +65,12 @@ export default function App() {
         {view === 'pipeline' && <PipelineBoard deals={deals} onOpen={setOpenId} onMove={move} />}
         {view === 'customers' && <CustomerTable deals={deals} onOpen={setOpenId} />}
         {view === 'followup' && <FollowUpView deals={followUps} onOpen={setOpenId} onContacted={markContacted} />}
+        {view === 'recommend' && (
+          <RecommendView
+            existing={deals.map((d) => d.co)}
+            onAdd={(l: LeadRec) => setAdding({ initial: { co: l.name, ct: l.ceo, ti: '대표이사', ind: l.industry } })}
+          />
+        )}
       </main>
 
       {openDeal && (
@@ -79,6 +87,7 @@ export default function App() {
       )}
       {adding && (
         <AddLeadModal
+          initial={adding.initial}
           onClose={() => setAdding(false)}
           onSubmit={(d) => {
             add(d);

@@ -14,6 +14,7 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
         <a href="#followup" aria-current={view === 'followup' ? 'page' : undefined}>
           재연락 필요{followUpCount > 0 && <span className="badge">{followUpCount}</span>}
         </a>
+        <a href="#recommend" aria-current={view === 'recommend' ? 'page' : undefined}>새 리드 추천</a>
       </nav>
       <div className="top-act">
         <button className="btn" disabled={!canUndo} onClick={onUndo}>되돌리기</button>

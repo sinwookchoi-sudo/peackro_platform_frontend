@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { INDUSTRIES, OWNERS, STAGES, WON_STAGE } from '../lib/deals';
 import type { NewDeal } from '../lib/useDeals';
 
-type Props = { onClose: () => void; onSubmit: (d: NewDeal) => void };
+type Props = { initial?: Partial<Record<'co' | 'ct' | 'ti' | 'ind', string>>; onClose: () => void; onSubmit: (d: NewDeal) => void };
 
-export function AddLeadModal({ onClose, onSubmit }: Props) {
-  const [form, setForm] = useState({ co: '', ct: '', ti: '', ind: '', v: '50', st: '0', ow: OWNERS[0] });
+export function AddLeadModal({ initial, onClose, onSubmit }: Props) {
+  const [form, setForm] = useState({ co: '', ct: '', ti: '', ind: '', v: '50', st: '0', ow: OWNERS[0], ...initial });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm({ ...form, [k]: e.target.value });
 
