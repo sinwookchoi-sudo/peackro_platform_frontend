@@ -7,6 +7,7 @@ import { DealPanel } from './components/DealPanel';
 import { AddLeadModal } from './components/AddLeadModal';
 import { Toast } from './components/Toast';
 import { FollowUpView } from './components/FollowUpView';
+import { LeadRecommendModal } from './components/LeadRecommendModal';
 import { needsFollowUp } from './lib/deals';
 import { useDeals } from './lib/useDeals';
 
@@ -18,6 +19,7 @@ export default function App() {
   const [view, setView] = useState<View>(viewFromHash);
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [recommending, setRecommending] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timer = useRef<number>();
 
@@ -27,7 +29,7 @@ export default function App() {
     timer.current = window.setTimeout(() => setToastMsg(null), 4000);
   }, []);
 
-  const { deals, canUndo, move, addNote, remove, add, markContacted, undo } = useDeals(toast);
+  const { deals, canUndo, move, addNote, remove, add, importDeal, markContacted, undo } = useDeals(toast);
   const followUps = deals.filter(needsFollowUp);
   const openDeal = deals.find((d) => d.id === openId);
 
@@ -45,16 +47,24 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (adding) setAdding(false);
+      if (recommending) setRecommending(false);
+      else if (adding) setAdding(false);
       else setOpenId(null);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [adding]);
+  }, [adding, recommending]);
 
   return (
     <>
-      <Header view={view} followUpCount={followUps.length} canUndo={canUndo} onUndo={handleUndo} onAdd={() => setAdding(true)} />
+      <Header
+        view={view}
+        followUpCount={followUps.length}
+        canUndo={canUndo}
+        onUndo={handleUndo}
+        onAdd={() => setAdding(true)}
+        onRecommend={() => setRecommending(true)}
+      />
       <section className="band" style={{ paddingTop: 8 }}>
         <p className="sample">샘플 데이터입니다. 실제 고객이 아닌 가상의 회사로 채워 두었고, 변경 내용은 이 브라우저에만 저장됩니다.</p>
         <Kpis deals={deals} />
@@ -84,6 +94,12 @@ export default function App() {
             add(d);
             setAdding(false);
           }}
+        />
+      )}
+      {recommending && (
+        <LeadRecommendModal
+          onClose={() => setRecommending(false)}
+          onAdded={(d) => importDeal(d, `${d.co} 추천 리드 추가`)}
         />
       )}
       <Toast msg={toastMsg} onUndo={handleUndo} />

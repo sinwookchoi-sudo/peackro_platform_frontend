@@ -1,8 +1,15 @@
 import type { View } from '../App';
 
-type Props = { view: View; followUpCount: number; canUndo: boolean; onUndo: () => void; onAdd: () => void };
+type Props = {
+  view: View;
+  followUpCount: number;
+  canUndo: boolean;
+  onUndo: () => void;
+  onAdd: () => void;
+  onRecommend: () => void;
+};
 
-export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
+export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommend }: Props) {
   return (
     <header className="band">
       <div className="logo">
@@ -17,6 +24,7 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
       </nav>
       <div className="top-act">
         <button className="btn" disabled={!canUndo} onClick={onUndo}>되돌리기</button>
+        <button className="btn" onClick={onRecommend}>새 리드 추천받기</button>
         <button className="btn p" onClick={onAdd}>+ 리드 추가</button>
       </div>
     </header>
