@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Header } from './components/Header';
 import { Kpis } from './components/Kpis';
 import { PipelineBoard } from './components/PipelineBoard';
@@ -10,12 +10,15 @@ import { FollowUpView } from './components/FollowUpView';
 import { LeadRecommendModal } from './components/LeadRecommendModal';
 import { needsFollowUp } from './lib/deals';
 import { useDeals } from './lib/useDeals';
+import { useAuth } from './lib/useAuth';
+import { LoginScreen } from './components/LoginScreen';
+import { WalletChip } from './components/WalletChip';
 
 export type View = 'pipeline' | 'customers' | 'followup';
 const viewFromHash = (): View =>
   location.hash === '#customers' ? 'customers' : location.hash === '#followup' ? 'followup' : 'pipeline';
 
-export default function App() {
+function Workspace({ wallet }: { wallet: ReactNode }) {
   const [view, setView] = useState<View>(viewFromHash);
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -64,6 +67,7 @@ export default function App() {
         onUndo={handleUndo}
         onAdd={() => setAdding(true)}
         onRecommend={() => setRecommending(true)}
+        wallet={wallet}
       />
       <section className="band" style={{ paddingTop: 8 }}>
         <p className="sample">샘플 데이터입니다. 실제 고객이 아닌 가상의 회사로 채워 두었고, 변경 내용은 이 브라우저에만 저장됩니다.</p>
@@ -104,5 +108,30 @@ export default function App() {
       )}
       <Toast msg={toastMsg} onUndo={handleUndo} />
     </>
+  );
+}
+
+export default function App() {
+  const { state, busy, error, signIn, signOut, reload } = useAuth();
+
+  if (state.status === 'loading') return <main className="login" aria-busy="true" />;
+  if (state.status === 'error') {
+    return (
+      <main className="login">
+        <div className="login-box">
+          <h1>서버에 연결할 수 없습니다</h1>
+          <p>{state.message}</p>
+          <button className="btn" onClick={reload}>다시 시도</button>
+        </div>
+      </main>
+    );
+  }
+  if (state.status === 'signedOut') {
+    return <LoginScreen config={state.config} busy={busy} error={error} onSignIn={signIn} />;
+  }
+  return (
+    <Workspace
+      wallet={<WalletChip config={state.config} address={state.address} onSignIn={signIn} onSignOut={signOut} />}
+    />
   );
 }

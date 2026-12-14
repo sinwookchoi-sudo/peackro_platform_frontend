@@ -1,4 +1,5 @@
 import type { Deal } from './deals';
+import { request } from './http';
 
 /** DART 공시 기반 추천 리드 (백엔드 /api/lead-recommendations) */
 export type Recommendation = {
@@ -28,20 +29,6 @@ export type TodayRecommendations = {
   message: string | null;
   items: Recommendation[];
 };
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...init });
-  } catch {
-    throw new Error('백엔드 서버에 연결할 수 없습니다. 서버가 실행 중인지 확인하세요.');
-  }
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.message ?? `요청에 실패했습니다 (HTTP ${res.status})`);
-  }
-  return res.json();
-}
 
 export const leadApi = {
   today: () => request<TodayRecommendations>('/api/lead-recommendations/today'),

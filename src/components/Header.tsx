@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { View } from '../App';
 
 type Props = {
@@ -7,9 +8,10 @@ type Props = {
   onUndo: () => void;
   onAdd: () => void;
   onRecommend: () => void;
+  wallet?: ReactNode;
 };
 
-export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommend }: Props) {
+export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommend, wallet }: Props) {
   return (
     <header className="band">
       <div className="logo">
@@ -23,6 +25,7 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommen
         </a>
       </nav>
       <div className="top-act">
+        {wallet}
         <button className="btn" disabled={!canUndo} onClick={onUndo}>되돌리기</button>
         <button className="btn" onClick={onRecommend}>새 리드 추천받기</button>
         <button className="btn p" onClick={onAdd}>+ 리드 추가</button>
