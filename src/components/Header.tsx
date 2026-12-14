@@ -6,7 +6,7 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
   return (
     <header className="band">
       <div className="logo">
-        딜<b>.</b>인사이트
+        Peackro Insight
       </div>
       <nav>
         <a href="#pipeline" aria-current={view === 'pipeline' ? 'page' : undefined}>파이프라인</a>
