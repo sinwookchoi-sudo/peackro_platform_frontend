@@ -161,3 +161,18 @@ td.r,th.r{text-align:right}
 .rec-state{font-weight:700;color:var(--sub);min-height:44px;display:flex;align-items:center}
 .rec-state.ok{color:var(--ok)}
 @media(max-width:520px){.rec{padding:16px}.rec-card{padding-left:16px}.rec-card::before{position:static}}
+
+/* Wallet login (MetaMask) */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-box{width:min(460px,100%);border-top:6px solid var(--ink);padding-top:22px;display:grid;gap:14px}
+.login-box h1{margin:8px 0 0;word-break:keep-all;font:800 clamp(30px,5vw,40px)/1.05 "Archivo",Pretendard,sans-serif;font-stretch:112%}
+.login-box p{margin:0;color:var(--sub);line-height:1.5}
+.login-net{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)!important}
+.login-btn{min-height:52px;font-size:17px;display:grid;place-items:center;text-decoration:none}
+.login-err{color:var(--red)!important;font-weight:600}
+.login-steps{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:14px;line-height:1.7}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
+.wallet{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
+button.wallet{padding:0 16px}
+.wallet .bal{padding-left:8px;border-left:1px solid var(--line)}
+.wallet-out{min-height:32px;padding:0 10px;border:0;border-radius:6px;background:var(--soft);font-size:13px;font-weight:600;color:var(--sub)}
