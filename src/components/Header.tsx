@@ -1,0 +1,24 @@
+import type { View } from '../App';
+
+type Props = { view: View; followUpCount: number; canUndo: boolean; onUndo: () => void; onAdd: () => void };
+
+export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
+  return (
+    <header className="band">
+      <div className="logo">
+        딜<b>.</b>인사이트
+      </div>
+      <nav>
+        <a href="#pipeline" aria-current={view === 'pipeline' ? 'page' : undefined}>파이프라인</a>
+        <a href="#customers" aria-current={view === 'customers' ? 'page' : undefined}>고객·리드</a>
+        <a href="#followup" aria-current={view === 'followup' ? 'page' : undefined}>
+          재연락 필요{followUpCount > 0 && <span className="badge">{followUpCount}</span>}
+        </a>
+      </nav>
+      <div className="top-act">
+        <button className="btn" disabled={!canUndo} onClick={onUndo}>되돌리기</button>
+        <button className="btn p" onClick={onAdd}>+ 리드 추가</button>
+      </div>
+    </header>
+  );
+}
