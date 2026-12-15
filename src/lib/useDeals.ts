@@ -97,6 +97,19 @@ export function useDeals(onToast: (msg: string) => void) {
     [commit, onToast],
   );
 
+  /** 서버(DART 추천 등)에서 만들어진 딜을 그대로 추가한다. */
+  const importDeal = useCallback(
+    (d: Deal, label: string) => {
+      const deal: Deal = {
+        id: d.id, co: d.co, ct: d.ct, ti: d.ti, ind: d.ind, v: d.v, st: d.st, ow: d.ow,
+        last: d.last, hp: d.hp, memo: d.memo, log: d.log.map(({ d: day, t }) => ({ d: day, t })),
+      };
+      commit(label, [...dealsRef.current.filter((x) => x.id !== deal.id), deal]);
+      onToast(`${deal.co} 추가됨`);
+    },
+    [commit, onToast],
+  );
+
   const undo = useCallback(() => {
     const h = historyRef.current;
     const last = h[h.length - 1];
@@ -105,5 +118,5 @@ export function useDeals(onToast: (msg: string) => void) {
     setHistory(h.slice(0, -1));
   }, []);
 
-  return { deals, canUndo: history.length > 0, move, addNote, remove, add, markContacted, undo };
+  return { deals, canUndo: history.length > 0, move, addNote, remove, add, importDeal, markContacted, undo };
 }

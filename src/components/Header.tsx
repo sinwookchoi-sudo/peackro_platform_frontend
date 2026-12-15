@@ -1,8 +1,17 @@
+import type { ReactNode } from 'react';
 import type { View } from '../App';
 
-type Props = { view: View; followUpCount: number; canUndo: boolean; onUndo: () => void; onAdd: () => void };
+type Props = {
+  view: View;
+  followUpCount: number;
+  canUndo: boolean;
+  onUndo: () => void;
+  onAdd: () => void;
+  onRecommend: () => void;
+  wallet?: ReactNode;
+};
 
-export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
+export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommend, wallet }: Props) {
   return (
     <header className="band">
       <div className="logo">
@@ -14,10 +23,11 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd }: Props) {
         <a href="#followup" aria-current={view === 'followup' ? 'page' : undefined}>
           재연락 필요{followUpCount > 0 && <span className="badge">{followUpCount}</span>}
         </a>
-        <a href="#recommend" aria-current={view === 'recommend' ? 'page' : undefined}>새 리드 추천</a>
       </nav>
       <div className="top-act">
+        {wallet}
         <button className="btn" disabled={!canUndo} onClick={onUndo}>되돌리기</button>
+        <button className="btn" onClick={onRecommend}>새 리드 추천받기</button>
         <button className="btn p" onClick={onAdd}>+ 리드 추가</button>
       </div>
     </header>

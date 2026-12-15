@@ -137,24 +137,45 @@ td.r,th.r{text-align:right}
 .fu-empty b{color:var(--ink);font-size:18px}
 @media(max-width:700px){.fu{grid-template-columns:minmax(0,1fr)}.fu-days{display:flex;align-items:baseline;gap:6px}.fu-days strong{font-size:36px}.fu-act{flex-direction:row}}
 
-/* New lead recommendations */
-.rec-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 14px;border-top:2px solid var(--ink);color:var(--sub);font-size:14px}
-.rec-src{margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
-.rec-btns{display:flex;flex-wrap:wrap;gap:8px}
-.rec-warn{display:grid;gap:2px;padding:12px 14px;margin-bottom:12px;border-radius:10px;background:light-dark(#fff6dc,#2c2410);color:light-dark(#6b4e00,#f3d27a);font-size:14px}
-.rec-warn code{font-size:13px;padding:0 4px;border-radius:4px;background:rgb(0 0 0/.06)}
-.rec-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.rec{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:18px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--card)}
-.rec.skeleton{height:132px;background:var(--soft);border-color:transparent}
-.rec-no{font:800 40px/1 "Archivo",sans-serif;font-stretch:112%;color:var(--red)}
-.rec h2{margin:0;font:800 24px/1.2 "Archivo",Pretendard,sans-serif;font-stretch:112%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rec h2 .pill{font-family:Pretendard,sans-serif;font-stretch:normal}
-.rec-why{margin:0;font-size:15px}
-.rec-why span{display:inline-block;margin-right:8px;font-size:13px;font-weight:700;color:var(--red)}
-.rec-links{margin:6px 0 0;display:flex;gap:14px;font-size:14px}
-.rec-links a{color:var(--ink);font-weight:600}
-.rec-links:empty{display:none}
-@media(max-width:700px){.rec{grid-template-columns:minmax(0,1fr)}.rec-no{font-size:28px}}
+/* Lead recommendations (DART) */
+.rec{background:var(--bg);border-top:6px solid var(--ink);border-radius:12px;padding:22px;width:min(760px,100%);max-height:100%;overflow-y:auto;display:grid;gap:14px}
+.rec-h{display:flex;align-items:flex-start;gap:12px}
+.rec-h>div{flex:1}
+.rec-h h2{margin:0;font:800 26px/1.05 "Archivo",Pretendard,sans-serif;font-stretch:112%}
+.rec-h p{margin:6px 0 0;color:var(--sub);font-size:14px}
+.rec-owner{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub);font-weight:600}
+.rec-owner select{min-height:40px;font-size:15px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.rec-note{padding:28px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--sub);display:grid;gap:10px;justify-items:center}
+.rec-note.bad{color:var(--red);border-color:var(--red)}
+.rec-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:rec}
+.rec-card{counter-increment:rec;position:relative;border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:12px;padding:14px 16px 14px 52px;background:var(--card);display:grid;gap:6px}
+.rec-card::before{content:counter(rec);position:absolute;left:16px;top:13px;font:800 22px/1 "Archivo",sans-serif;font-stretch:112%}
+.rec-card.done{opacity:.55}
+.rec-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.rec-top h3{margin:0 4px 0 0;font:800 20px/1.15 "Archivo",Pretendard,sans-serif;font-stretch:112%}
+.rec-reason{margin:0;font-weight:700}
+.rec-src,.rec-meta{margin:0;font-size:14px;color:var(--sub)}
+.rec-src a,.rec-meta a{color:var(--ink)}
+.rec-meta{display:flex;flex-wrap:wrap;gap:4px 14px}
+.rec-act{display:flex;gap:8px;margin-top:4px}
+.rec-state{font-weight:700;color:var(--sub);min-height:44px;display:flex;align-items:center}
+.rec-state.ok{color:var(--ok)}
+@media(max-width:520px){.rec{padding:16px}.rec-card{padding-left:16px}.rec-card::before{position:static}}
+
+/* Wallet login (MetaMask) */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-box{width:min(460px,100%);border-top:6px solid var(--ink);padding-top:22px;display:grid;gap:14px}
+.login-box h1{margin:8px 0 0;word-break:keep-all;font:800 clamp(30px,5vw,40px)/1.05 "Archivo",Pretendard,sans-serif;font-stretch:112%}
+.login-box p{margin:0;color:var(--sub);line-height:1.5}
+.login-net{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)!important}
+.login-btn{min-height:52px;font-size:17px;display:grid;place-items:center;text-decoration:none}
+.login-err{color:var(--red)!important;font-weight:600}
+.login-steps{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:14px;line-height:1.7}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
+.wallet{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
+button.wallet{padding:0 16px}
+.wallet .bal{padding-left:8px;border-left:1px solid var(--line)}
+.wallet-out{min-height:32px;padding:0 10px;border:0;border-radius:6px;background:var(--soft);font-size:13px;font-weight:600;color:var(--sub)}
 
 /* Row delete */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
