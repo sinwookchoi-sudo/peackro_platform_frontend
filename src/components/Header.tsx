@@ -15,7 +15,7 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommen
   return (
     <header className="band">
       <div className="logo">
-        Peackro Insight<b>.</b>
+        피크로's Lead<b>.</b>
       </div>
       <nav>
         <a href="#pipeline" aria-current={view === 'pipeline' ? 'page' : undefined}>파이프라인</a>
