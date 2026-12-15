@@ -79,7 +79,7 @@ export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete }: Props)
           <button className="btn p">기록</button>
         </form>
 
-        <button className="danger" onClick={onDelete}>이 딜 삭제</button>
+        <button className="danger" onClick={onDelete}>이 리드 삭제</button>
       </aside>
     </>
   );

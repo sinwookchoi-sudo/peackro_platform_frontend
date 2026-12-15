@@ -155,3 +155,8 @@ td.r,th.r{text-align:right}
 .rec-links a{color:var(--ink);font-weight:600}
 .rec-links:empty{display:none}
 @media(max-width:700px){.rec{grid-template-columns:minmax(0,1fr)}.rec-no{font-size:28px}}
+
+/* Row delete */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.row-del{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--red);font-size:14px;font-weight:600;white-space:nowrap}
+.row-del:hover{border-color:var(--red);background:light-dark(#fde8ec,#3a0d16)}
