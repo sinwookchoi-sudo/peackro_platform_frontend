@@ -75,7 +75,14 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
       </section>
       <main>
         {view === 'pipeline' && <PipelineBoard deals={deals} onOpen={setOpenId} onMove={move} />}
-        {view === 'customers' && <CustomerTable deals={deals} onOpen={setOpenId} />}
+        {view === 'customers' && <CustomerTable
+            deals={deals}
+            onOpen={setOpenId}
+            onDelete={(id) => {
+              remove(id);
+              if (openId === id) setOpenId(null);
+            }}
+          />}
         {view === 'followup' && <FollowUpView deals={followUps} onOpen={setOpenId} onContacted={markContacted} />}
       </main>
 

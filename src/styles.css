@@ -176,3 +176,8 @@ td.r,th.r{text-align:right}
 button.wallet{padding:0 16px}
 .wallet .bal{padding-left:8px;border-left:1px solid var(--line)}
 .wallet-out{min-height:32px;padding:0 10px;border:0;border-radius:6px;background:var(--soft);font-size:13px;font-weight:600;color:var(--sub)}
+
+/* Row delete */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.row-del{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--red);font-size:14px;font-weight:600;white-space:nowrap}
+.row-del:hover{border-color:var(--red);background:light-dark(#fde8ec,#3a0d16)}

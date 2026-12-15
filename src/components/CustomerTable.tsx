@@ -24,7 +24,9 @@ function loadFilters(): Filters {
   }
 }
 
-export function CustomerTable({ deals, onOpen }: { deals: Deal[]; onOpen: (id: string) => void }) {
+type Props = { deals: Deal[]; onOpen: (id: string) => void; onDelete: (id: string) => void };
+
+export function CustomerTable({ deals, onOpen, onDelete }: Props) {
   const [f, setF] = useState<Filters>(loadFilters);
   const [sortK, setSortK] = useState<SortKey>('v');
   const [sortDir, setSortDir] = useState(-1);
@@ -89,6 +91,7 @@ export function CustomerTable({ deals, onOpen }: { deals: Deal[]; onOpen: (id: s
                   </button>
                 </th>
               ))}
+              <th className="r"><span className="sr-only">삭제</span></th>
             </tr>
           </thead>
           <tbody>
@@ -117,11 +120,24 @@ export function CustomerTable({ deals, onOpen }: { deals: Deal[]; onOpen: (id: s
                   </td>
                   <td className={'r' + (isRisky(d) && d.last >= 14 ? ' flag' : '')}>{d.last}일 전</td>
                   <td>{d.ow}</td>
+                  <td className="r">
+                    <button
+                      className="row-del"
+                      aria-label={`${d.co} 리드 삭제`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(d.id);
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      삭제
+                    </button>
+                  </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="empty">조건에 맞는 고객이 없습니다.</td>
+                <td colSpan={8} className="empty">조건에 맞는 고객이 없습니다.</td>
               </tr>
             )}
           </tbody>
