@@ -7,7 +7,7 @@ export function LoginScreen({ config, busy, error, onSignIn }: Props) {
     <main className="login">
       <div className="login-box">
         <div className="logo">
-          Peackro Insight<b>.</b>
+          피크로's Lead<b>.</b>
         </div>
         <h1>메타마스크 지갑으로 로그인</h1>
         <p>

@@ -1,4 +1,4 @@
-# Peackro Insight
+# 피크로's Lead
 
 B2B 세일즈 팀을 위한 딜 파이프라인 대시보드 (Vite + React + TypeScript).
 
