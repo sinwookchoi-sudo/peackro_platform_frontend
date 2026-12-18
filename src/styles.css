@@ -13,12 +13,14 @@ button{cursor:pointer}
 
 /* Header */
 header{border-top:6px solid var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px}
-.logo{font:800 22px/1 "Archivo",Pretendard,sans-serif;font-stretch:112%;letter-spacing:-.01em;margin-right:auto}
+.logo{font:800 22px/1 "Archivo",Pretendard,sans-serif;font-stretch:112%;letter-spacing:-.01em}
 .logo b{color:var(--red)}
 nav{display:flex;gap:4px}
 nav a{padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--sub);font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
-.top-act{display:flex;gap:8px}
+.top-act{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+/* 창이 좁아지면(엣지 사이드바 등) 메뉴가 오른쪽으로 밀리지 않게 버튼 줄을 아래로 내리고 왼쪽 정렬 */
+@media(max-width:1240px){.top-act{flex-basis:100%;margin-left:0}}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.p{background:var(--red);border-color:var(--red);color:#fff}
 .btn:disabled{opacity:.4;cursor:default}
