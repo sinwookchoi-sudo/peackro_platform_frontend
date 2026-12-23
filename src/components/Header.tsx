@@ -4,6 +4,7 @@ import type { View } from '../App';
 type Props = {
   view: View;
   followUpCount: number;
+  agentAlertCount: number;
   canUndo: boolean;
   onUndo: () => void;
   onAdd: () => void;
@@ -11,7 +12,7 @@ type Props = {
   wallet?: ReactNode;
 };
 
-export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommend, wallet }: Props) {
+export function Header({ view, followUpCount, agentAlertCount, canUndo, onUndo, onAdd, onRecommend, wallet }: Props) {
   return (
     <header className="band">
       <div className="logo">
@@ -22,6 +23,9 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommen
         <a href="#customers" aria-current={view === 'customers' ? 'page' : undefined}>고객·리드</a>
         <a href="#followup" aria-current={view === 'followup' ? 'page' : undefined}>
           재연락 필요{followUpCount > 0 && <span className="badge">{followUpCount}</span>}
+        </a>
+        <a href="#agents" aria-current={view === 'agents' ? 'page' : undefined}>
+          에이전트 룸{agentAlertCount > 0 && <span className="badge">{agentAlertCount}</span>}
         </a>
       </nav>
       <div className="top-act">

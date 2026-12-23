@@ -110,6 +110,28 @@ export function useDeals(onToast: (msg: string) => void) {
     [commit, onToast],
   );
 
+  /** 에이전트 협상 결과를 딜에 반영한다. 단계는 앞으로만 옮긴다. */
+  const applyAgent = useCallback(
+    (id: string, patch: { v?: number; st: number }, note: string) => {
+      const d = dealsRef.current.find((x) => x.id === id);
+      if (!d) return false;
+      commit(
+        `${d.co} 에이전트 결과 반영`,
+        update(id, (x) => ({
+          ...x,
+          v: patch.v ?? x.v,
+          st: Math.max(x.st, patch.st),
+          last: 0,
+          memo: note,
+          log: [...x.log, { d: dayStr(0), t: note }],
+        })),
+      );
+      onToast(`${d.co}에 에이전트 결과를 반영했습니다`);
+      return true;
+    },
+    [commit, onToast],
+  );
+
   const undo = useCallback(() => {
     const h = historyRef.current;
     const last = h[h.length - 1];
@@ -118,5 +140,5 @@ export function useDeals(onToast: (msg: string) => void) {
     setHistory(h.slice(0, -1));
   }, []);
 
-  return { deals, canUndo: history.length > 0, move, addNote, remove, add, importDeal, markContacted, undo };
+  return { deals, canUndo: history.length > 0, move, addNote, remove, add, importDeal, markContacted, applyAgent, undo };
 }

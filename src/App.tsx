@@ -8,21 +8,33 @@ import { AddLeadModal } from './components/AddLeadModal';
 import { Toast } from './components/Toast';
 import { FollowUpView } from './components/FollowUpView';
 import { LeadRecommendModal } from './components/LeadRecommendModal';
-import { needsFollowUp } from './lib/deals';
+import { needsFollowUp, won } from './lib/deals';
 import { useDeals } from './lib/useDeals';
 import { useAuth } from './lib/useAuth';
 import { LoginScreen } from './components/LoginScreen';
 import { WalletChip } from './components/WalletChip';
+import { AgentRooms } from './components/AgentRooms';
+import { NewRoomModal } from './components/NewRoomModal';
+import { useAgentRooms } from './lib/useAgentRooms';
+import { roomStatus, type Room } from './lib/agents';
 
-export type View = 'pipeline' | 'customers' | 'followup';
+export type View = 'pipeline' | 'customers' | 'followup' | 'agents';
 const viewFromHash = (): View =>
-  location.hash === '#customers' ? 'customers' : location.hash === '#followup' ? 'followup' : 'pipeline';
+  location.hash === '#customers'
+    ? 'customers'
+    : location.hash === '#followup'
+      ? 'followup'
+      : location.hash === '#agents'
+        ? 'agents'
+        : 'pipeline';
 
 function Workspace({ wallet }: { wallet: ReactNode }) {
   const [view, setView] = useState<View>(viewFromHash);
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [recommending, setRecommending] = useState(false);
+  const [newRoom, setNewRoom] = useState<{ dealId?: string } | null>(null);
+  const [roomId, setRoomId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timer = useRef<number>();
 
@@ -32,7 +44,19 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
     timer.current = window.setTimeout(() => setToastMsg(null), 4000);
   }, []);
 
-  const { deals, canUndo, move, addNote, remove, add, importDeal, markContacted, undo } = useDeals(toast);
+  const { deals, canUndo, move, addNote, remove, add, importDeal, markContacted, applyAgent, undo } = useDeals(toast);
+  const agentRooms = useAgentRooms();
+  const needsManager = agentRooms.rooms.filter((r) => roomStatus(r) === 'escalated').length;
+
+  const applyRoom = (r: Room) => {
+    const st = r.states.seller;
+    const ok =
+      r.scenario === 'price'
+        ? applyAgent(r.deal.id, { v: st.final, st: 3 }, `에이전트 협상 합의: ${won(st.final ?? r.deal.v)}원${st.perk ? ` + ${st.perk}` : ''}`)
+        : applyAgent(r.deal.id, { st: 1 }, `에이전트가 미팅 확정: ${st.slot}`);
+    if (ok) agentRooms.markApplied(r.id);
+    else toast('원래 딜이 삭제되어 반영할 수 없습니다');
+  };
   const followUps = deals.filter(needsFollowUp);
   const openDeal = deals.find((d) => d.id === openId);
 
@@ -50,19 +74,21 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (recommending) setRecommending(false);
+      if (newRoom) setNewRoom(null);
+      else if (recommending) setRecommending(false);
       else if (adding) setAdding(false);
       else setOpenId(null);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [adding, recommending]);
+  }, [adding, recommending, newRoom]);
 
   return (
     <>
       <Header
         view={view}
         followUpCount={followUps.length}
+        agentAlertCount={needsManager}
         canUndo={canUndo}
         onUndo={handleUndo}
         onAdd={() => setAdding(true)}
@@ -84,6 +110,21 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
             }}
           />}
         {view === 'followup' && <FollowUpView deals={followUps} onOpen={setOpenId} onContacted={markContacted} />}
+        {view === 'agents' && (
+          <AgentRooms
+            rooms={agentRooms.rooms}
+            selectedId={roomId}
+            onSelect={setRoomId}
+            onNew={() => setNewRoom({})}
+            onStep={agentRooms.step}
+            onSay={agentRooms.say}
+            onTune={agentRooms.tune}
+            onResume={agentRooms.resume}
+            onAbort={agentRooms.abort}
+            onApply={applyRoom}
+            onRemove={agentRooms.remove}
+          />
+        )}
       </main>
 
       {openDeal && (
@@ -92,6 +133,10 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
           onClose={() => setOpenId(null)}
           onMove={(st) => move(openDeal.id, st)}
           onNote={(t) => addNote(openDeal.id, t)}
+          onDelegate={() => {
+            setNewRoom({ dealId: openDeal.id });
+            setOpenId(null);
+          }}
           onDelete={() => {
             remove(openDeal.id);
             setOpenId(null);
@@ -111,6 +156,18 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
         <LeadRecommendModal
           onClose={() => setRecommending(false)}
           onAdded={(d) => importDeal(d, `${d.co} 추천 리드 추가`)}
+        />
+      )}
+      {newRoom && (
+        <NewRoomModal
+          deals={deals}
+          initialDealId={newRoom.dealId}
+          onClose={() => setNewRoom(null)}
+          onSubmit={(d, scenario, style, floor) => {
+            setRoomId(agentRooms.open(d, scenario, style, floor));
+            setNewRoom(null);
+            location.hash = '#agents';
+          }}
         />
       )}
       <Toast msg={toastMsg} onUndo={handleUndo} />

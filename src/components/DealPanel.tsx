@@ -7,9 +7,10 @@ type Props = {
   onMove: (st: number) => void;
   onNote: (text: string) => void;
   onDelete: () => void;
+  onDelegate: () => void;
 };
 
-export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete }: Props) {
+export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete, onDelegate }: Props) {
   const [note, setNote] = useState('');
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -41,6 +42,10 @@ export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete }: Props)
           <span>추천 다음 행동</span>
           {nextAction(d)}
         </div>
+
+        {d.st < STAGES.length - 1 && (
+          <button className="btn delegate" onClick={onDelegate}>에이전트에게 협상·일정 조율 맡기기</button>
+        )}
 
         <h3>단계</h3>
         <div className="steps">
