@@ -3,6 +3,7 @@ import { Header } from './components/Header';
 import { Kpis } from './components/Kpis';
 import { PipelineBoard } from './components/PipelineBoard';
 import { CustomerTable } from './components/CustomerTable';
+import { CompanyView } from './components/CompanyView';
 import { DealPanel } from './components/DealPanel';
 import { AddLeadModal } from './components/AddLeadModal';
 import { Toast } from './components/Toast';
@@ -14,9 +15,9 @@ import { useAuth } from './lib/useAuth';
 import { LoginScreen } from './components/LoginScreen';
 import { WalletChip } from './components/WalletChip';
 
-export type View = 'pipeline' | 'customers' | 'followup';
-const viewFromHash = (): View =>
-  location.hash === '#customers' ? 'customers' : location.hash === '#followup' ? 'followup' : 'pipeline';
+const VIEWS = ['pipeline', 'customers', 'companies', 'followup'] as const;
+export type View = (typeof VIEWS)[number];
+const viewFromHash = (): View => VIEWS.find((v) => location.hash === `#${v}`) ?? 'pipeline';
 
 function Workspace({ wallet }: { wallet: ReactNode }) {
   const [view, setView] = useState<View>(viewFromHash);
@@ -69,10 +70,13 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
         onRecommend={() => setRecommending(true)}
         wallet={wallet}
       />
-      <section className="band" style={{ paddingTop: 8 }}>
-        <p className="sample">샘플 데이터입니다. 실제 고객이 아닌 가상의 회사로 채워 두었고, 변경 내용은 이 브라우저에만 저장됩니다.</p>
-        <Kpis deals={deals} />
-      </section>
+      {/* 샘플 안내와 KPI는 브라우저에 저장된 딜 기준이라, 서버 데이터를 보여주는 기업 조회에서는 숨긴다. */}
+      {view !== 'companies' && (
+        <section className="band" style={{ paddingTop: 8 }}>
+          <p className="sample">샘플 데이터입니다. 실제 고객이 아닌 가상의 회사로 채워 두었고, 변경 내용은 이 브라우저에만 저장됩니다.</p>
+          <Kpis deals={deals} />
+        </section>
+      )}
       <main>
         {view === 'pipeline' && <PipelineBoard deals={deals} onOpen={setOpenId} onMove={move} />}
         {view === 'customers' && <CustomerTable
@@ -83,6 +87,7 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
               if (openId === id) setOpenId(null);
             }}
           />}
+        {view === 'companies' && <CompanyView />}
         {view === 'followup' && <FollowUpView deals={followUps} onOpen={setOpenId} onContacted={markContacted} />}
       </main>
 

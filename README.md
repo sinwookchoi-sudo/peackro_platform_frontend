@@ -18,6 +18,7 @@ npm run dev
 | --- | --- |
 | `#pipeline` | 리드 파이프라인 칸반 보드 |
 | `#customers` | 고객·리드 표 (검색·필터·정렬, 행별 삭제) |
+| `#companies` | 기업 조회: 백엔드 DB의 딜을 회사 단위로 묶어 검색·필터·정렬, 상세에서 인사이트·활동 기록 (백엔드 `/api/deals`) |
 | `#followup` | 15일 이상 무연락 딜 재연락 안내 |
 | `새 리드 추천받기` 버튼 | DART 공시 기반 오늘의 추천 리드 5곳 (백엔드 `/api/lead-recommendations`) |
 | 지갑 버튼 | 메타마스크 지갑 로그인 (Sepolia, 백엔드 `/api/auth`) |

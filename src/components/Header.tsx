@@ -20,6 +20,7 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommen
       <nav>
         <a href="#pipeline" aria-current={view === 'pipeline' ? 'page' : undefined}>파이프라인</a>
         <a href="#customers" aria-current={view === 'customers' ? 'page' : undefined}>고객·리드</a>
+        <a href="#companies" aria-current={view === 'companies' ? 'page' : undefined}>기업 조회</a>
         <a href="#followup" aria-current={view === 'followup' ? 'page' : undefined}>
           재연락 필요{followUpCount > 0 && <span className="badge">{followUpCount}</span>}
         </a>
