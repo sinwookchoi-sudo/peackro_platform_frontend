@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { companyApi, type ApiDeal, type Company, type Insights } from '../lib/companyApi';
-import { STAGES, WON_STAGE, won } from '../lib/deals';
+import type { Company } from '../lib/companies';
+import { dealApi, type Insights } from '../lib/dealApi';
+import { Deal, STAGES, WON_STAGE, won } from '../lib/deals';
 
-function DealInsights({ deal: d }: { deal: ApiDeal }) {
+function DealInsights({ deal: d }: { deal: Deal }) {
   const [data, setData] = useState<Insights | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -10,7 +11,7 @@ function DealInsights({ deal: d }: { deal: ApiDeal }) {
     let alive = true;
     setData(null);
     setError(null);
-    companyApi.insights(d.id).then(
+    dealApi.insights(d.id).then(
       (r) => alive && setData(r),
       (e: Error) => alive && setError(e.message),
     );

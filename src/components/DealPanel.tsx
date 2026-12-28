@@ -5,12 +5,14 @@ type Props = {
   deal: Deal;
   onClose: () => void;
   onMove: (st: number) => void;
-  onNote: (text: string) => void;
+  /** 저장에 실패하면 false */
+  onNote: (text: string) => Promise<boolean>;
   onDelete: () => void;
 };
 
 export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete }: Props) {
   const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -67,16 +69,17 @@ export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete }: Props)
         </ul>
         <form
           className="note"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const t = note.trim();
-            if (!t) return;
-            onNote(t);
-            setNote('');
+            if (!t || saving) return;
+            setSaving(true);
+            if (await onNote(t)) setNote('');
+            setSaving(false);
           }}
         >
-          <input placeholder="통화·미팅 메모 남기기" aria-label="메모" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button className="btn p">기록</button>
+          <input placeholder="통화·미팅 메모 남기기" aria-label="메모" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+          <button className="btn p" disabled={saving}>기록</button>
         </form>
 
         <button className="danger" onClick={onDelete}>이 리드 삭제</button>

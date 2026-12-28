@@ -24,7 +24,7 @@ function loadFilters(): Filters {
   }
 }
 
-type Props = { deals: Deal[]; onOpen: (id: string) => void; onDelete: (id: string) => void };
+type Props = { deals: Deal[]; onOpen: (id: string) => void; onDelete: (deal: Deal) => void };
 
 export function CustomerTable({ deals, onOpen, onDelete }: Props) {
   const [f, setF] = useState<Filters>(loadFilters);
@@ -126,7 +126,7 @@ export function CustomerTable({ deals, onOpen, onDelete }: Props) {
                       aria-label={`${d.co} 리드 삭제`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onDelete(d.id);
+                        onDelete(d);
                       }}
                       onKeyDown={(e) => e.stopPropagation()}
                     >

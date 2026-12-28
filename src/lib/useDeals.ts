@@ -1,122 +1,126 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Deal, STAGES, WON_STAGE, dayStr, seedDeals } from './deals';
+import { dealApi, type NewDeal } from './dealApi';
+import { STAGES, type Deal } from './deals';
 
-const KEY = 'deal-insights-v1';
-const HISTORY_LIMIT = 30;
+/** 서버의 딜 목록과 변경 동작. 변경 함수는 성공 여부를 돌려준다. */
+export function useDeals(onToast: (msg: string, undoable?: boolean) => void) {
+  /** 첫 로드 전에는 null */
+  const [deals, setDeals] = useState<Deal[] | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-function load(): Deal[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    /* ignore */
-  }
-  return seedDeals();
-}
-
-export type NewDeal = Omit<Deal, 'id' | 'last' | 'hp' | 'memo' | 'log'>;
-
-/** 딜 목록 상태 + localStorage 저장 + 되돌리기 기록 */
-export function useDeals(onToast: (msg: string) => void) {
-  const [deals, setDeals] = useState<Deal[]>(load);
-  const [history, setHistory] = useState<{ deals: Deal[]; label: string }[]>([]);
-  const dealsRef = useRef(deals);
-  dealsRef.current = deals;
-  const historyRef = useRef(history);
-  historyRef.current = history;
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(deals));
-    } catch {
-      /* ignore */
-    }
-  }, [deals]);
-
-  const commit = useCallback((label: string, next: Deal[]) => {
-    setHistory((h) => [...h, { deals: dealsRef.current, label }].slice(-HISTORY_LIMIT));
-    setDeals(next);
+  // 요청을 순서대로 보내서, 늦게 온 응답이 최신 상태를 덮어쓰지 않게 한다.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const enqueue = useCallback(<T,>(fn: () => Promise<T>): Promise<T> => {
+    const result = queue.current.then(fn);
+    queue.current = result.catch(() => undefined);
+    return result;
   }, []);
 
-  const update = (id: string, fn: (d: Deal) => Deal) => dealsRef.current.map((d) => (d.id === id ? fn(d) : d));
+  const fetchAll = useCallback(async () => {
+    const [list, history] = await Promise.all([dealApi.list(), dealApi.history()]);
+    setDeals(list);
+    setCanUndo(history.canUndo);
+    setError(null);
+  }, []);
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try {
+      await enqueue(fetchAll);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [enqueue, fetchAll]);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  const mutate = useCallback(
+    async (fn: () => Promise<void>) => {
+      try {
+        await enqueue(fn);
+        return true;
+      } catch (e) {
+        onToast((e as Error).message, false);
+        // 다른 사람이 먼저 지운 딜처럼 화면이 오래된 경우를 바로잡는다.
+        enqueue(fetchAll).catch(() => undefined);
+        return false;
+      }
+    },
+    [enqueue, fetchAll, onToast],
+  );
+
+  /** 서버가 돌려준 딜을 목록에 반영한다. */
+  const upsert = useCallback((d: Deal) => {
+    setDeals((cur) => {
+      const list = cur ?? [];
+      return list.some((x) => x.id === d.id) ? list.map((x) => (x.id === d.id ? d : x)) : [...list, d];
+    });
+    setCanUndo(true);
+  }, []);
 
   const move = useCallback(
-    (id: string, st: number) => {
-      const d = dealsRef.current.find((x) => x.id === id);
-      if (!d || d.st === st) return;
-      commit(
-        `${d.co} 단계 변경`,
-        update(id, (x) => ({
-          ...x,
-          st,
-          last: 0,
-          hp: st === WON_STAGE ? Math.max(x.hp, 90) : x.hp,
-          log: [...x.log, { d: dayStr(0), t: `단계 변경: ${STAGES[st].k}` }],
-        })),
-      );
-      onToast(`${d.co} → ${STAGES[st].k}`);
-    },
-    [commit, onToast],
+    (id: string, st: number) =>
+      mutate(async () => {
+        const d = await dealApi.move(id, st);
+        upsert(d);
+        onToast(`${d.co} → ${STAGES[d.st].k}`);
+      }),
+    [mutate, onToast, upsert],
   );
 
   const addNote = useCallback(
-    (id: string, t: string) => {
-      const d = dealsRef.current.find((x) => x.id === id);
-      if (!d) return;
-      commit(`${d.co} 메모`, update(id, (x) => ({ ...x, memo: t, last: 0, log: [...x.log, { d: dayStr(0), t }] })));
-    },
-    [commit],
-  );
-
-  const remove = useCallback(
-    (id: string) => {
-      const d = dealsRef.current.find((x) => x.id === id);
-      if (!d) return;
-      commit(`${d.co} 삭제`, dealsRef.current.filter((x) => x.id !== id));
-      onToast(`${d.co} 삭제됨`);
-    },
-    [commit, onToast],
-  );
-
-  const add = useCallback(
-    (input: NewDeal) => {
-      const d: Deal = { ...input, id: 'd' + Date.now(), last: 0, hp: 60, memo: '', log: [{ d: dayStr(0), t: '리드 등록' }] };
-      commit('리드 추가', [...dealsRef.current, d]);
-      onToast(`${d.co} 추가됨`);
-    },
-    [commit, onToast],
+    (id: string, t: string) => mutate(async () => upsert(await dealApi.addNote(id, t))),
+    [mutate, upsert],
   );
 
   const markContacted = useCallback(
-    (id: string) => {
-      const d = dealsRef.current.find((x) => x.id === id);
-      if (!d) return;
-      commit(`${d.co} 재연락`, update(id, (x) => ({ ...x, last: 0, log: [...x.log, { d: dayStr(0), t: '재연락 완료' }] })));
-      onToast(`${d.co} 재연락 완료로 기록했습니다`);
-    },
-    [commit, onToast],
+    (id: string) =>
+      mutate(async () => {
+        const d = await dealApi.markContacted(id);
+        upsert(d);
+        onToast(`${d.co} 재연락 완료로 기록했습니다`);
+      }),
+    [mutate, onToast, upsert],
   );
 
-  /** 서버(DART 추천 등)에서 만들어진 딜을 그대로 추가한다. */
-  const importDeal = useCallback(
-    (d: Deal, label: string) => {
-      const deal: Deal = {
-        id: d.id, co: d.co, ct: d.ct, ti: d.ti, ind: d.ind, v: d.v, st: d.st, ow: d.ow,
-        last: d.last, hp: d.hp, memo: d.memo, log: d.log.map(({ d: day, t }) => ({ d: day, t })),
-      };
-      commit(label, [...dealsRef.current.filter((x) => x.id !== deal.id), deal]);
-      onToast(`${deal.co} 추가됨`);
-    },
-    [commit, onToast],
+  const remove = useCallback(
+    (d: Deal) =>
+      mutate(async () => {
+        await dealApi.remove(d.id);
+        setDeals((cur) => cur && cur.filter((x) => x.id !== d.id));
+        setCanUndo(true);
+        onToast(`${d.co} 삭제됨`);
+      }),
+    [mutate, onToast],
   );
 
-  const undo = useCallback(() => {
-    const h = historyRef.current;
-    const last = h[h.length - 1];
-    if (!last) return;
-    setDeals(last.deals);
-    setHistory(h.slice(0, -1));
-  }, []);
+  /** 서버(DART 추천 등)에서 이미 만들어진 딜을 화면에 반영한다. */
+  const added = useCallback(
+    (d: Deal) => {
+      upsert(d);
+      onToast(`${d.co} 추가됨`);
+    },
+    [onToast, upsert],
+  );
 
-  return { deals, canUndo: history.length > 0, move, addNote, remove, add, importDeal, markContacted, undo };
+  const add = useCallback((input: NewDeal) => mutate(async () => added(await dealApi.add(input))), [added, mutate]);
+
+  const undo = useCallback(
+    () =>
+      mutate(async () => {
+        const r = await dealApi.undo();
+        setDeals(r.deals);
+        setCanUndo(r.canUndo);
+        onToast(`되돌림: ${r.label}`, false);
+      }),
+    [mutate, onToast],
+  );
+
+  return { deals, canUndo, loading, error, reload, move, addNote, remove, add, added, markContacted, undo };
 }

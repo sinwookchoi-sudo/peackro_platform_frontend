@@ -22,7 +22,6 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.p{background:var(--red);border-color:var(--red);color:#fff}
 .btn:disabled{opacity:.4;cursor:default}
-.sample{font-size:13px;color:var(--sub);margin:0 0 10px}
 
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
