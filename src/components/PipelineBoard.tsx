@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Deal, STAGES, isRisky, won } from '../lib/deals';
 import { HealthMeter } from './HealthMeter';
+import { Avatar } from './Avatar';
 
 type Props = { deals: Deal[]; onOpen: (id: string) => void; onMove: (id: string, st: number) => void };
 
@@ -87,21 +88,21 @@ function DealCard({ deal: d, dragging, onClick, onDragStart, onDragEnd }: CardPr
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
-      <div className="co">
-        <span>{d.co}</span>
-        <span className="v">{won(d.v)}</span>
-      </div>
-      <div className="who">
-        {d.ct} · {d.ind}
-      </div>
-      <HealthMeter hp={d.hp} />
-      <div className="ft">
-        <span>{d.ow}</span>
-        {isRisky(d) ? (
-          <span className="flag">{d.last >= 14 ? `${d.last}일 무연락` : '건강도 낮음'}</span>
-        ) : (
-          <span>{d.last}일 전 연락</span>
-        )}
+      <Avatar name={d.co} size={52} />
+      <div className="card-body">
+        <div className="co">{d.co}</div>
+        <div className="who">
+          {d.ct} · {d.ind} · {d.last}일 전
+        </div>
+        <div className="v num">{won(d.v)}원</div>
+        <div className="ft">
+          <HealthMeter hp={d.hp} />
+          {isRisky(d) ? (
+            <span className="flag">{d.last >= 14 ? `${d.last}일 무연락` : '건강도 낮음'}</span>
+          ) : (
+            <span>{d.ow}</span>
+          )}
+        </div>
       </div>
     </button>
   );
