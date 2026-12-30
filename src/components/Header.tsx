@@ -26,9 +26,9 @@ export function Header({ view, followUpCount, canUndo, onUndo, onAdd, onRecommen
       </nav>
       <div className="top-act">
         {wallet}
-        <button className="btn" disabled={!canUndo} onClick={onUndo}>되돌리기</button>
+        <button className="btn undo" disabled={!canUndo} onClick={onUndo}>되돌리기</button>
         <button className="btn" onClick={onRecommend}>새 리드 추천받기</button>
-        <button className="btn p" onClick={onAdd}>+ 리드 추가</button>
+        <button className="btn p add" onClick={onAdd}>+ 리드 추가</button>
       </div>
     </header>
   );

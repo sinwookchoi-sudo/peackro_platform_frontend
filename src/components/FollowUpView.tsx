@@ -1,3 +1,4 @@
+import { Avatar } from './Avatar';
 import { Deal, FOLLOW_UP_DAYS, STAGES, won } from '../lib/deals';
 
 type Props = { deals: Deal[]; onOpen: (id: string) => void; onContacted: (id: string) => void };
@@ -21,12 +22,12 @@ export function FollowUpView({ deals, onOpen, onContacted }: Props) {
         <div className="fu-list">
           {list.map((d) => (
             <article key={d.id} className="fu">
-              <div className="fu-days">
-                <strong className="num">{d.last}</strong>
-                <span>일째 무연락</span>
-              </div>
+              <Avatar name={d.co} size={64} />
               <div className="fu-body">
-                <p className="fu-msg">연락한 지 2주 이상이 되었습니다. 다시 한번 연락해 보세요.</p>
+                <p className="fu-msg">
+                  <span className="fu-days num">{d.last}일째 무연락</span>
+                  연락한 지 2주 이상이 되었습니다. 다시 한번 연락해 보세요.
+                </p>
                 <h2>{d.co}</h2>
                 <p className="fu-who">
                   {d.ct} {d.ti} · {d.ind} · 담당 {d.ow}

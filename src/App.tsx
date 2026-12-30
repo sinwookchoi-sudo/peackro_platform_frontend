@@ -113,6 +113,7 @@ function Workspace({ wallet }: { wallet: ReactNode }) {
           onAdded={(d) => importDeal(d, `${d.co} 추천 리드 추가`)}
         />
       )}
+      <button className="fab" onClick={() => setAdding(true)} aria-label="리드 추가">+ 리드 추가</button>
       <Toast msg={toastMsg} onUndo={handleUndo} />
     </>
   );

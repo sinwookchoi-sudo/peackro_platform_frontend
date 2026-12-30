@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Avatar } from './Avatar';
 import { Deal, STAGES, nextAction, signals, won } from '../lib/deals';
 
 type Props = {
@@ -22,7 +23,8 @@ export function DealPanel({ deal: d, onClose, onMove, onNote, onDelete }: Props)
       <div className="scrim" onClick={onClose} />
       <aside className="panel" aria-label="딜 상세">
         <div className="ph">
-          <div>
+          <Avatar name={d.co} size={56} />
+          <div className="ph-t">
             <h2>{d.co}</h2>
             <p>
               {d.ct} {d.ti} · {d.ind} · 담당 {d.ow}

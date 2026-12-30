@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Deal, OWNERS, STAGES, WON_STAGE, isRisky, won } from '../lib/deals';
 import { HealthMeter } from './HealthMeter';
+import { Avatar } from './Avatar';
 
 type SortKey = 'co' | 'ct' | 'st' | 'v' | 'hp' | 'last' | 'ow';
 const COLS: { k: SortKey; label: string; right?: boolean }[] = [
@@ -99,9 +100,13 @@ export function CustomerTable({ deals, onOpen, onDelete }: Props) {
               rows.map((d) => (
                 <tr key={d.id} tabIndex={0} onClick={() => onOpen(d.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(d.id)}>
                   <td>
-                    <b>{d.co}</b>
-                    <br />
-                    <small className="muted">{d.ind}</small>
+                    <div className="co-cell">
+                      <Avatar name={d.co} size={40} />
+                      <div>
+                        <b>{d.co}</b>
+                        <small className="muted">{d.ind}</small>
+                      </div>
+                    </div>
                   </td>
                   <td>
                     {d.ct}
